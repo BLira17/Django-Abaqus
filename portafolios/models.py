@@ -35,3 +35,20 @@ class Posicion(models.Model):
                 name="posicion_unica_por_portafolio_y_activo",
             ),
         ]
+
+# Guarda el precio de un activo en una fecha. Todos los portafolios usan ese precio
+class Precio(models.Model):
+    activo = models.ForeignKey(
+        Activo, on_delete=models.PROTECT, related_name="precios"
+    )
+    fecha = models.DateField()
+    valor = models.DecimalField(max_digits=16, decimal_places=8)
+
+    class Meta:
+        # Cada activo puede tener un solo precio por día.
+        constraints = [
+            models.UniqueConstraint(
+                fields=["activo", "fecha"],
+                name="precio_unico_por_activo_y_fecha",
+            ),
+        ]
