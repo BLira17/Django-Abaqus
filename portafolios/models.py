@@ -13,3 +13,25 @@ class Portafolio(models.Model):
 
     def __str__(self):
         return self.nombre
+
+
+# Guarda el peso inicial de un activo dentro de un portafolio
+class Posicion(models.Model):
+
+    # Al borrar un portafolio, también se borran sus posiciones
+    portafolio = models.ForeignKey(
+        Portafolio, on_delete=models.CASCADE, related_name="posiciones"
+    )
+
+    # Si alguna posición usa el activo, Django impide borrarlo
+    activo = models.ForeignKey(Activo, on_delete=models.PROTECT)
+    peso_inicial = models.DecimalField(max_digits=9, decimal_places=8)
+
+    # Un activo puede aparecer en varios portafolios, pero solo una vez en cada uno
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["portafolio", "activo"],
+                name="posicion_unica_por_portafolio_y_activo",
+            ),
+        ]
