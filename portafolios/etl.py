@@ -53,6 +53,7 @@ def leer_precios(hoja):
 
 def cargar_datos(ruta_excel):
     """Carga los pesos iniciales y los precios y devuelve los totales procesados."""
+    from django.conf import settings
     from django.db import transaction
     from .models import Activo, Portafolio, Posicion, Precio
 
@@ -86,7 +87,7 @@ def cargar_datos(ruta_excel):
                     nombre=cartera,
                     defaults={
                         "fecha_inicio": registro["fecha"],
-                        "valor_inicial": Decimal("1000000000.00"),  # Capital inicial del enunciado.
+                        "valor_inicial": settings.CAPITAL_INICIAL_PORTAFOLIO_USD,
                     },
                 )
 
