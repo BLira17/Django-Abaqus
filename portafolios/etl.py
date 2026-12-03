@@ -30,14 +30,14 @@ def leer_precios(hoja):
     activos = list(encabezado[1:])  # 2nda col hasta fin ["EEUU", "Europa", "Japon"....]
 
 
-    # Cada fila corresponde a un activo. *pesos recoge sus pesos en el orden de las columnas.
+    # Cada fila corresponde a un activo. *precios recoge sus precios en el orden de las columnas.
     for fecha, *precios in filas:
         # Saltamos solo las filas completamente vacias
         if all(valor is None for valor in (fecha, *precios)):
             continue
 
         # zip empareja cada activo con su precio.
-        for activo, precio in zip(activos, *precios, strict=True):
+        for activo, precio in zip(activos, precios, strict=True):
             # yield entrega una posición por vez y continúa cuando se pide la siguiente.
             yield {
                 "fecha": fecha,
