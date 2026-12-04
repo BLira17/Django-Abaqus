@@ -49,8 +49,8 @@ def calcular_cantidades_iniciales(datos):
     return cantidades
 
 
-def calcular_evolucion(portafolio, fecha_inicio, fecha_fin):
-    """Devuelve el valor de la cartera, los montos y los pesos por fecha con precios."""
+def calcular_montos_diarios(portafolio, fecha_inicio, fecha_fin):
+    """Devuelve los montos por activo, agrupados por fecha con precios."""
     if fecha_inicio > fecha_fin:
         raise ValueError("La fecha de inicio del rango debe ser anterior o igual a la fecha final.")
 
@@ -80,12 +80,19 @@ def calcular_evolucion(portafolio, fecha_inicio, fecha_fin):
         montos[activo] = unidades[activo] * precio
     # diccionario de diccionarios. La clave exterior es la fecha. Dentro de cada fecha, la clave es el nombre del activo y el valor es el monto en dolares de esa posición ese día
 
-    evolucion = []
     for fecha, montos in montos_por_fecha.items():
         faltantes = unidades.keys() - montos.keys()
         if faltantes:
             raise ValueError(f"Faltan precios para el {fecha}: {', '.join(sorted(faltantes))}.")
 
+    return montos_por_fecha
+
+
+def calcular_evolucion(portafolio, fecha_inicio, fecha_fin):
+    """Devuelve el valor de la cartera, los montos y los pesos por fecha con precios."""
+    montos_por_fecha = calcular_montos_diarios(portafolio, fecha_inicio, fecha_fin)
+    evolucion = []
+    for fecha, montos in montos_por_fecha.items():
         # Suma de todos los montos antes de calcular que fracción del total representa cada uno
         valor_portafolio = sum(montos.values())
         if valor_portafolio == 0:
