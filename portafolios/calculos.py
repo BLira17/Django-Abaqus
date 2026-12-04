@@ -32,3 +32,18 @@ def obtener_datos_iniciales(portafolio):
     #  "valor_inicial": Decimal("1000000000.00"), "precio_inicial": Decimal("66.03")}
     return datos
 
+def calcular_cantidades_iniciales(datos):
+    """Devuelve las unidades iniciales de cada activo del portafolio"""
+    cantidades = []
+    for fila in datos:
+        precio = fila["precio_inicial"]
+        if precio <= 0:
+            raise ValueError(f"El precio inicial de {fila['activo']} debe ser mayor a cero.")
+
+        # El peso indica que parte del capital se invierte en este activo
+        monto_inicial = fila["peso_inicial"] * fila["valor_inicial"]
+        cantidades.append({
+            "activo": fila["activo"],
+            "cantidad_inicial": monto_inicial / precio,
+        })
+    return cantidades
