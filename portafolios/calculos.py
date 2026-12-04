@@ -47,3 +47,62 @@ def calcular_cantidades_iniciales(datos):
             "cantidad_inicial": monto_inicial / precio,
         })
     return cantidades
+
+
+def calcular_evolucion(portafolio, fecha_inicio, fecha_fin):
+    """Devuelve el valor de la cartera, los montos y los pesos por fecha con precios."""
+    if fecha_inicio > fecha_fin:
+        raise ValueError("La fecha de inicio del rango debe ser anterior o igual a la fecha final.")
+
+    # Calculamos las cantidades con los datos del primer dia del portafolio.
+    # Esas unidades quedan fijas, incluso si consultamos un rango que empieza despues
+    datos = obtener_datos_iniciales(portafolio)
+    cantidades = calcular_cantidades_iniciales(datos)
+
+    #Mapeamos el nombre del activo a la cantidad inicial de unidades que tenemos de ese activo
+    unidades = {}
+    for fila in cantidades:
+        activo = fila["activo"]
+        unidades[activo] = fila["cantidad_inicial"]
+
+    # Las claves de unidades son los nombres de los activos. Buscamos sus precios en el rango
+    # solicitado a partir del inicio de la cartera. Al recorrer la consulta obtenemos tuplas
+    # (fecha, nombre del activo, precio), ordenadas por fecha y nombre
+    precios = Precio.objects.filter(
+        activo__nombre__in=unidades,
+        fecha__range=(max(fecha_inicio, portafolio.fecha_inicio), fecha_fin),
+    ).order_by("fecha", "activo__nombre").values_list("fecha", "activo__nombre", "valor")
+
+    # El monto en dolares cambia con el precio del dia: unidades fijas por precio diario
+    montos_por_fecha = {}
+    for fecha, activo, precio in precios:
+        montos = montos_por_fecha.setdefault(fecha, {})
+        montos[activo] = unidades[activo] * precio
+    # diccionario de diccionarios. La clave exterior es la fecha. Dentro de cada fecha, la clave es el nombre del activo y el valor es el monto en dolares de esa posición ese día
+
+    evolucion = []
+    for fecha, montos in montos_por_fecha.items():
+        faltantes = unidades.keys() - montos.keys()
+        if faltantes:
+            raise ValueError(f"Faltan precios para el {fecha}: {', '.join(sorted(faltantes))}.")
+
+        # Suma de todos los montos antes de calcular que fracción del total representa cada uno
+        valor_portafolio = sum(montos.values())
+        if valor_portafolio == 0:
+            raise ValueError(f"No se pueden calcular los pesos del día porque el valor total es cero")
+       
+        pesos = {} # Cada clave es el nombre de un activo y cada valor es la fracción del portafolio que representa ese activo.
+        for activo, monto in montos.items():
+            pesos[activo] = monto / valor_portafolio
+
+
+        # lista con un diccionario por cada fecha con precios, ordenada de la más antigua a la más reciente.
+        evolucion.append({
+            "fecha": fecha,
+            "valor_portafolio": valor_portafolio,
+            "montos": montos,
+            "pesos": pesos,
+        })
+    
+    return evolucion
+
