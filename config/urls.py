@@ -17,9 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 
-from portafolios.views import valores
+from portafolios.views import pesos, valores
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/portafolios/<int:portafolio_id>/valores/', valores, name='valores-portafolio'),
+    path('api/portafolios/<int:portafolio_id>/pesos/', pesos, name='pesos-portafolio'),
 ]
